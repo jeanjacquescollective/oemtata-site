@@ -34,6 +34,8 @@ jobs:
       TZ: Europe/Brussels
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
@@ -49,11 +51,6 @@ jobs:
       - name: Transacties ophalen bij eb online
         run: node scripts/fetch.mjs
 
-      - name: Verwerken en site-data bouwen
-        run: |
-          node scripts/import.mjs
-          node scripts/build.mjs
-
       - name: Screenshot bewaren bij een fout
         if: failure()
         uses: actions/upload-artifact@v4
@@ -62,17 +59,35 @@ jobs:
           path: inkomsten/import/fout.png
           if-no-files-found: ignore
 
-      - name: Wijzigingen committen
+      - name: Verwerken, bouwen en committen
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs store
-          if git diff --cached --quiet; then
-            echo "Geen nieuwe gegevens."
-          else
+          for poging in 1 2 3; do
+            # Versleutelde bestanden kunnen niet worden gerebaset: bouw opnieuw op de nieuwste store.
+            # inkomsten/import/ staat in .gitignore: de opgehaalde CSV's blijven staan bij de reset.
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            node scripts/import.mjs
+            summary="$RUNNER_TEMP/weekly-summary.md"
+            : > "$summary"
+            GITHUB_STEP_SUMMARY="$summary" node scripts/build.mjs
+            git add docs store
+            if git diff --cached --quiet; then
+              echo "Geen nieuwe gegevens."
+              cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             git commit -m "Data bijgewerkt $(date +%Y-%m-%d)"
-            git push
-          fi
+            if git push origin HEAD:main; then
+              cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Push mislukt (poging $poging), opnieuw proberen..."
+            sleep 5
+          done
+          echo "Pushen is na 3 pogingen niet gelukt." >&2
+          exit 1
 
   deploy:
     needs: update
