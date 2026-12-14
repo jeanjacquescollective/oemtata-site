@@ -17,7 +17,7 @@ Europabank heeft geen gratis API voor handelaars. Het script `fetch` logt daarom
 op eb online met gebruikersnaam en paswoord en gebruikt dezelfde knop
 "Geavanceerd zoeken en exporteren → Excel" die je zelf zou gebruiken. Het resultaat is een CSV-bestand.
 
-Elke maandag doet een **GitHub Action** ([.github/workflows/weekly.yml](.github/workflows/weekly.yml)) dit:
+Elke zondag en maandag doet een **GitHub Action** ([.github/workflows/weekly.yml](.github/workflows/weekly.yml)) dit:
 
 1. inloggen op eb online en de nieuwe transacties als CSV downloaden;
 2. ze samenvoegen met de bestaande lijst in `inkomsten/store/transactions.enc.json`. Dubbels worden weggefilterd. De lijst staat versleuteld met `STORE_KEY` in de repository, zodat de Action er elke week op kan verderbouwen;
@@ -25,7 +25,7 @@ Elke maandag doet een **GitHub Action** ([.github/workflows/weekly.yml](.github/
 4. alles committen en de site publiceren op GitHub Pages.
 
 Het weekoverzicht staat op de samenvattingspagina van elke run (tabblad *Actions*).
-De Action draait maandag rond 12:00. GitHub kan geplande runs soms wat later starten.
+De Action draait zondag en maandag rond 06:30 Belgische tijd. GitHub kan geplande runs soms wat later starten.
 Handmatig starten gaat via *Actions → Wekelijks bijwerken → Run workflow*.
 
 ### Instellen op GitHub (eenmalig)

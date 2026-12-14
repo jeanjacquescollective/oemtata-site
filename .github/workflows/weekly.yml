@@ -2,8 +2,9 @@ name: Wekelijks bijwerken
 
 on:
   schedule:
-    # Elke maandag om 10:00 UTC (12:00 zomertijd, 11:00 wintertijd).
-    - cron: '0 10 * * 1'
+    # Elke zondag en maandag om 06:30 Belgische tijd, inclusief zomer- en wintertijd.
+    - cron: '30 6 * * 0,1'
+      timezone: Europe/Brussels
   workflow_dispatch: # handmatig starten via Actions → Run workflow
   push:
     branches: [main]
